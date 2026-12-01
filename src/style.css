@@ -1,0 +1,745 @@
+/* ============================================================
+   《守卫陈塘关》UI —— 国风画框版
+   配色：鎏金 / 朱砂 / 黛蓝 · 画框式战场 + 长条 HUD
+   ============================================================ */
+
+:root {
+  --bg-deep: #06090f;
+  --gold: #d9ae5c;
+  --gold-bright: #ffd98c;
+  --vermillion: #c1272d;
+  --jade: #6fc3b2;
+  --text: #e7e2d6;
+  --muted: #8d97ab;
+  --line: rgba(217, 174, 92, 0.22);
+  --panel: rgba(10, 13, 20, 0.92);
+  --border: rgba(217, 174, 92, 0.28);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 12% 6%, rgba(38, 64, 110, 0.34), transparent 58%),
+    radial-gradient(ellipse at 88% 96%, rgba(120, 38, 32, 0.28), transparent 55%),
+    var(--bg-deep);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow: hidden;
+  touch-action: none;
+  font-family: 'Noto Serif SC', 'PingFang SC', 'Songti SC', serif;
+  color: var(--text);
+  user-select: none;
+}
+
+/* 胶片颗粒 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+}
+
+/* ============ 战场画框 ============ */
+#gameWrap {
+  position: relative;
+  width: min(94vw, 118vh);
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0b1220;
+  box-shadow:
+    0 0 0 1px rgba(217, 174, 92, 0.34),
+    0 0 0 7px #080c15,
+    0 0 0 8px rgba(217, 174, 92, 0.14),
+    0 50px 110px rgba(0, 0, 0, 0.78),
+    0 0 160px rgba(40, 80, 150, 0.18);
+  z-index: 1;
+}
+
+/* 竖屏 / 窄幅屏幕：放宽画框比例，保住可玩面积 */
+@media (max-aspect-ratio: 5/6) {
+  #gameWrap {
+    width: min(96vw, 128vh);
+    aspect-ratio: 3 / 4;
+  }
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ============ HUD 长条 ============ */
+.bar-top,
+.bar-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 20px;
+  pointer-events: none;
+}
+
+.bar-top {
+  top: 0;
+  height: 54px;
+  background: linear-gradient(180deg, rgba(7, 11, 20, 0.94) 0%, rgba(7, 11, 20, 0.72) 62%, rgba(7, 11, 20, 0) 100%);
+}
+
+.bar-bottom {
+  bottom: 0;
+  height: 58px;
+  gap: 14px;
+  background: linear-gradient(0deg, rgba(7, 11, 20, 0.95) 0%, rgba(7, 11, 20, 0.7) 62%, rgba(7, 11, 20, 0) 100%);
+}
+
+.bar-top::after,
+.bar-bottom::after {
+  content: '';
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(217, 174, 92, 0.55), rgba(217, 174, 92, 0.12), transparent);
+}
+
+.bar-top::after {
+  bottom: 0;
+}
+
+.bar-bottom::after {
+  top: 0;
+}
+
+.brand {
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 19px;
+  letter-spacing: 4px;
+  color: var(--gold-bright);
+  text-shadow: 0 2px 14px rgba(217, 174, 92, 0.45);
+  padding-right: 20px;
+  border-right: 1px solid rgba(217, 174, 92, 0.22);
+  white-space: nowrap;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.stat i {
+  font-style: normal;
+  font-size: 9.5px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+.stat b {
+  font-family: 'ZCOOL QingKe HuangYou', 'Noto Serif SC', serif;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 1.5px;
+  color: var(--gold-bright);
+  line-height: 1;
+  text-shadow: 0 2px 12px rgba(217, 174, 92, 0.3);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat.boss b {
+  color: #ff8b7d;
+  text-shadow: 0 2px 12px rgba(193, 39, 45, 0.5);
+}
+
+.stat.mini b {
+  font-size: 14px;
+}
+
+.stat.mini.skills {
+  max-width: 220px;
+  overflow: hidden;
+}
+
+.stat.mini.skills b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xp {
+  width: 74px;
+  height: 3px;
+  background: rgba(217, 174, 92, 0.16);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.xp-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #a97b2d, #ffd98c);
+  transition: width 0.2s;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.seal {
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 17px;
+  letter-spacing: 4px;
+  color: #ffe2b4;
+  padding: 5px 13px 6px;
+  border-radius: 3px;
+  background: linear-gradient(155deg, #b0272c, #6c1116);
+  border: 1px solid rgba(255, 216, 150, 0.5);
+  box-shadow: 0 6px 18px rgba(150, 26, 32, 0.5), inset 0 1px 0 rgba(255, 222, 170, 0.28);
+}
+
+.hp-wrap {
+  flex: 1;
+  max-width: 420px;
+  height: 11px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(217, 174, 92, 0.28);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
+}
+
+.hp {
+  height: 100%;
+  width: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #d1362f 0%, #e8702f 48%, #ffc65c 100%);
+  box-shadow: 0 0 16px rgba(232, 112, 47, 0.55);
+  transition: width 0.2s ease;
+}
+
+.hp-num {
+  font-family: 'ZCOOL QingKe HuangYou', serif;
+  font-size: 15px;
+  color: var(--gold-bright);
+  min-width: 58px;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  font-size: 10.5px;
+  letter-spacing: 3.5px;
+  color: rgba(217, 174, 92, 0.55);
+  font-family: 'ZCOOL QingKe HuangYou', serif;
+  white-space: nowrap;
+  transition: opacity 1.2s ease;
+}
+
+.hint.fade {
+  opacity: 0;
+}
+
+.hud-perf {
+  color: rgba(141, 151, 171, 0.62);
+  font-size: 10px;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 暂停 / 倍速按钮 */
+.hud-buttons {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hud-btn {
+  pointer-events: auto;
+  min-width: 52px;
+  padding: 6px 12px;
+  font-family: 'ZCOOL QingKe HuangYou', serif;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--gold-bright);
+  background: rgba(14, 18, 26, 0.86);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.hud-btn:hover {
+  background: rgba(217, 174, 92, 0.16);
+  border-color: var(--gold);
+  color: #ffe9c4;
+}
+
+.hud-btn.active {
+  color: #1a1206;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+/* ============ BOSS 降临横幅 ============ */
+.boss-banner {
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  padding: 10px 26px;
+  color: #ffd9c2;
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: clamp(15px, 2.2vw, 26px);
+  letter-spacing: 0.4em;
+  white-space: nowrap;
+  background: linear-gradient(90deg, transparent, rgba(120, 18, 6, 0.72), transparent);
+  border-top: 1px solid rgba(255, 90, 50, 0.6);
+  border-bottom: 1px solid rgba(255, 90, 50, 0.6);
+  text-shadow: 0 0 18px rgba(255, 70, 30, 0.9);
+  animation: bannerPulse 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes bannerPulse {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+/* ============ 遮罩 ============ */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 26px;
+  background: radial-gradient(ellipse at 50% 32%, rgba(22, 38, 68, 0.86), rgba(4, 7, 13, 0.96) 72%);
+  backdrop-filter: blur(8px);
+}
+
+.side-text {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  letter-spacing: 0.8em;
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: 14px;
+  color: rgba(217, 174, 92, 0.24);
+  user-select: none;
+  pointer-events: none;
+}
+
+.side-text.l {
+  left: 5%;
+}
+
+.side-text.r {
+  right: 5%;
+}
+
+.eyebrow {
+  font-family: 'ZCOOL QingKe HuangYou', serif;
+  font-size: 11px;
+  letter-spacing: 0.72em;
+  text-indent: 0.72em;
+  color: var(--gold);
+  margin-bottom: 18px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.1s forwards;
+}
+
+.title {
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: clamp(40px, 8.4vw, 78px);
+  letter-spacing: 12px;
+  text-indent: 12px;
+  background: linear-gradient(180deg, #fff4d6 6%, var(--gold-bright) 36%, var(--gold) 62%, #9c7226);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 26px rgba(217, 174, 92, 0.34));
+  opacity: 0;
+  animation: fadeUp 0.9s ease 0.24s forwards;
+}
+
+.go-title {
+  font-size: clamp(32px, 6.4vw, 60px);
+  letter-spacing: 10px;
+  text-indent: 10px;
+}
+
+.divider {
+  width: 250px;
+  height: 1px;
+  margin: 24px 0;
+  position: relative;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0;
+  animation: fadeUp 0.9s ease 0.44s forwards;
+}
+
+.divider::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--gold);
+  box-shadow: 0 0 16px rgba(217, 174, 92, 0.9);
+}
+
+.sub {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 2.15;
+  max-width: 520px;
+  letter-spacing: 1.6px;
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeUp 0.9s ease 0.54s forwards;
+}
+
+.sub em {
+  color: var(--gold-bright);
+  font-style: normal;
+  font-weight: 600;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.btn {
+  font-family: 'ZCOOL QingKe HuangYou', 'Noto Serif SC', serif;
+  background: linear-gradient(150deg, #d03336 0%, #8e1c22 52%, #bb2a2e 100%);
+  border: 1px solid rgba(255, 216, 130, 0.55);
+  color: #ffe9c4;
+  padding: 13px 46px 14px;
+  border-radius: 4px;
+  font-size: 17px;
+  letter-spacing: 8px;
+  text-indent: 8px;
+  cursor: pointer;
+  box-shadow: 0 12px 34px rgba(150, 30, 36, 0.5), inset 0 1px 0 rgba(255, 225, 160, 0.32);
+  transition: transform 0.25s ease, letter-spacing 0.3s ease, box-shadow 0.25s ease;
+  opacity: 0;
+  animation: fadeUp 0.9s ease 0.68s forwards;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-3px);
+  letter-spacing: 11px;
+  text-indent: 11px;
+  box-shadow: 0 18px 48px rgba(150, 30, 36, 0.66), 0 0 34px rgba(217, 174, 92, 0.32);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+}
+
+.btn-reroll {
+  animation-delay: 0.2s;
+  padding: 10px 34px 11px;
+  font-size: 14px;
+  letter-spacing: 5px;
+  text-indent: 5px;
+}
+
+/* ============ 升级卡牌 ============ */
+.lu-title {
+  font-family: 'Ma Shan Zheng', cursive;
+  font-size: clamp(24px, 4.6vw, 36px);
+  letter-spacing: 8px;
+  text-indent: 8px;
+  color: var(--gold-bright);
+  filter: drop-shadow(0 5px 18px rgba(217, 174, 92, 0.4));
+  margin-bottom: 4px;
+}
+
+.cards {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 22px 0 14px;
+}
+
+.card {
+  --rar: #8fa3bd;
+  position: relative;
+  width: 198px;
+  min-height: 172px;
+  background: linear-gradient(168deg, #15223c 0%, #0b1424 64%);
+  border: 1px solid rgba(217, 174, 92, 0.18);
+  border-radius: 6px;
+  padding: 21px 17px 16px;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font: inherit;
+  color: var(--text);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  animation: cardIn 0.5s ease both;
+}
+
+.card:nth-child(2) { animation-delay: 0.1s; }
+.card:nth-child(3) { animation-delay: 0.2s; }
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(24px) scale(0.95); }
+  to { opacity: 1; transform: none; }
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--rar), transparent);
+  box-shadow: 0 0 14px var(--rar);
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  right: -38px;
+  bottom: -38px;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--rar), transparent 68%);
+  opacity: 0.13;
+}
+
+.card:hover,
+.card:focus-visible {
+  transform: translateY(-7px);
+  border-color: var(--rar);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.58), 0 0 34px -8px var(--rar);
+  outline: none;
+}
+
+.card .tag {
+  font-family: 'ZCOOL QingKe HuangYou', serif;
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  margin-bottom: 10px;
+  color: var(--rar);
+}
+
+.card .name {
+  font-size: 15.5px;
+  font-weight: 700;
+  margin-bottom: 9px;
+  color: #f3eee2;
+  letter-spacing: 1px;
+  line-height: 1.5;
+}
+
+.card .desc {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.9;
+  flex: 1;
+  letter-spacing: 0.5px;
+}
+
+.card .pick {
+  margin-top: 13px;
+  padding-top: 11px;
+  font-size: 10px;
+  letter-spacing: 5px;
+  text-indent: 5px;
+  color: var(--rar);
+  opacity: 0.55;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  transition: opacity 0.2s;
+}
+
+.card:hover .pick {
+  opacity: 1;
+}
+
+.rarity-common { --rar: #93a5c0; }
+.rarity-rare { --rar: #4fa3e3; }
+.rarity-epic { --rar: #ab6fe0; }
+.rarity-legend { --rar: #e8b245; }
+
+.footnote {
+  color: #46536b;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+/* ============ 战报结算 ============ */
+.stat-line {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 16px;
+  opacity: 0;
+  animation: fadeUp 0.9s ease 0.5s forwards;
+}
+
+.stat-line .item {
+  background: rgba(217, 174, 92, 0.07);
+  border: 1px solid rgba(217, 174, 92, 0.22);
+  border-radius: 5px;
+  padding: 11px 22px;
+  min-width: 96px;
+}
+
+.stat-line .item i {
+  display: block;
+  font-style: normal;
+  font-size: 9.5px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.stat-line .item b {
+  font-family: 'ZCOOL QingKe HuangYou', serif;
+  font-size: 21px;
+  font-weight: 400;
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-line .item.hot b {
+  color: #ff8b7d;
+  text-shadow: 0 2px 12px rgba(193, 39, 45, 0.5);
+}
+
+.go-note {
+  color: #5b6780;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-bottom: 22px;
+  max-width: 520px;
+  line-height: 1.9;
+}
+
+/* ============ 暂停 ============ */
+.pause-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ============ 移动端 ============ */
+@media (max-width: 640px) {
+  .side-text,
+  .hint,
+  .brand,
+  .hud-perf {
+    display: none;
+  }
+  .bar-top,
+  .bar-bottom {
+    gap: 12px;
+    padding: 0 14px;
+  }
+  .card {
+    width: 46%;
+    min-width: 150px;
+    min-height: 152px;
+  }
+  .stat.mini.skills {
+    display: none;
+  }
+}
+
+/* ==================== 致命降级提示（WebGL2 不可用 / 上下文丢失） ==================== */
+
+.fatal-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 45%, rgba(12, 8, 6, 0.94), rgba(2, 4, 8, 0.98));
+  z-index: 50;
+}
+
+.fatal-panel {
+  width: min(540px, 92vw);
+  padding: 26px 26px 22px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 0 60px rgba(217, 174, 92, 0.12);
+  text-align: left;
+}
+
+.fatal-title {
+  margin: 0 0 14px;
+  font-size: clamp(17px, 2vw, 22px);
+  letter-spacing: 0.16em;
+  color: var(--gold);
+  text-shadow: 0 0 18px rgba(217, 174, 92, 0.4);
+}
+
+.fatal-list {
+  margin: 0 0 16px;
+  padding-left: 1.1em;
+  color: #bdb3a1;
+  font-size: 0.92em;
+  line-height: 1.9;
+}
+
+.fatal-list li::marker {
+  color: var(--gold);
+}
+
+.fatal-panel .btn {
+  animation: none;
+  opacity: 1;
+}
