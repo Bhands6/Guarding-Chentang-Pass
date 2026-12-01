@@ -41,6 +41,13 @@ export class EnemyRenderer {
   private readonly scaleV = new THREE.Vector3();
   private readonly counters = new Int32Array(TYPE_ORDER.length);
 
+  /** 骨骼动画层认领的敌人 id：这些敌人由 SkinnedMesh 绘制，实例层跳过。 */
+  private skipIds: ReadonlySet<number> | null = null;
+
+  setSkipIds(ids: ReadonlySet<number> | null): void {
+    this.skipIds = ids;
+  }
+
   constructor(scene: THREE.Scene) {
     for (const id of TYPE_ORDER) {
       const def = ENEMY_TYPES[id];
@@ -106,6 +113,8 @@ export class EnemyRenderer {
 
     for (const e of enemies.pool) {
       if (!e.active) continue;
+      // 骨骼动画层认领的敌人由 SkinnedMesh 绘制，这里跳过（含光环）
+      if (this.skipIds?.has(e.id)) continue;
 
       const ti = this.typeIndex(e.type);
       const mesh = this.meshes[ti];

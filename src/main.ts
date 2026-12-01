@@ -26,8 +26,9 @@ import {
 } from './core/GameState';
 import { Rng } from './core/Rng';
 import { computeBattleBounds } from './rendering/CameraFit';
+import { AnimatedEnemyLayer } from './rendering/AnimatedEnemyLayer';
 import { EnemyRenderer } from './rendering/EnemyRenderer';
-import { loadMonsterGeometry } from './rendering/MonsterAssetLoader';
+import { loadMonsterAsset } from './rendering/MonsterAssetLoader';
 import { PathRenderer } from './rendering/PathRenderer';
 import { ProjectileRenderer } from './rendering/ProjectileRenderer';
 import { SceneSetup } from './rendering/SceneSetup';
@@ -195,6 +196,17 @@ function boot(): void {
   const projectileRenderer = new ProjectileRenderer(sceneSetup.scene);
   const vfx = new VFXPool(sceneSetup.scene);
 
+  // ---------------- 骨骼动画层 ----------------
+  // 预算内的敌人用真 GLB 骨骼动画（Walk/Idle），超出预算/低画质回退烘焙实例层。
+  // 折衷：每只 SkinnedMesh 是一个独立 draw call，预算按画质档收紧（低档全走实例化）。
+  const SKINNED_CAPS: Record<EnemyTypeId, number> =
+    state.quality === 'high'
+      ? { normal: 12, fast: 9, elite: 4, boss: 2 }
+      : state.quality === 'mid'
+        ? { normal: 7, fast: 5, elite: 3, boss: 1 }
+        : { normal: 0, fast: 0, elite: 0, boss: 0 };
+  const skinnedLayer = new AnimatedEnemyLayer(sceneSetup.scene, SKINNED_CAPS);
+
   // ---------------- GLB 怪物模型（异步，加载完成前用卡通几何兜底） ----------------
   // 模型来源：vinish.dev 免费怪物包（CC BY 4.0），下载到 public/models/monsters/。
   // 加载管线在 MonsterAssetLoader：烘焙姿态 → 顶点色 → 减面 → 归一化。
@@ -215,8 +227,11 @@ function boot(): void {
     ][];
     for (const [type, cfg] of entries) {
       try {
-        const geo = await loadMonsterGeometry(cfg);
-        enemyRenderer.setCharacterGeometry(type, geo);
+        const asset = await loadMonsterAsset(cfg);
+        // 烘焙几何 → 实例层（预算外敌人的兜底外观）
+        enemyRenderer.setCharacterGeometry(type, asset.baked);
+        // 原始场景 + 动画剪辑 → 骨骼动画层（预算内敌人真走路动画）
+        skinnedLayer.registerSource(type, asset.source, asset.clips, cfg.targetHeight);
         bus.emit('monsterModelLoaded', { type });
       } catch (error) {
         // 模型缺失/解析失败不阻塞游戏：继续用卡通小人
@@ -550,8 +565,10 @@ function boot(): void {
     checkLevelUp();
   }
 
-  /** 渲染阶段：先 syncInstances，再 composer.render。 */
+  /** 渲染阶段：先骨骼动画层认领+推进动画，再同步实例（跳过被认领的），最后 composer.render。 */
   function syncInstances(dt: number): void {
+    skinnedLayer.update(dt, enemies);
+    enemyRenderer.setSkipIds(skinnedLayer.claimedIds);
     towerRenderer.setAngle(state.towerAngle);
     towerRenderer.update(dt);
     enemyRenderer.sync(enemies);

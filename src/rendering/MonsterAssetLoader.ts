@@ -179,14 +179,24 @@ function normalizeGeometry(geo: THREE.BufferGeometry, targetHeight: number): voi
 // three 的 Object3D 类型引用（避免额外 import 噪音）
 type Object3D = THREE.Object3D;
 
+export interface MonsterAsset {
+  /** 减面 + 顶点色烘焙几何（给 InstancedMesh 兜底层）。 */
+  baked: THREE.BufferGeometry;
+  /** GLB 原始场景（给骨骼动画层克隆）。 */
+  source: THREE.Object3D;
+  /** 动画剪辑（Idle / Walk / Run / Attack / Roar / Die）。 */
+  clips: THREE.AnimationClip[];
+}
+
 /** 单个怪物的完整加载管线。失败时抛错，由调用方决定回退策略。 */
-export async function loadMonsterGeometry(opts: MonsterLoadOptions): Promise<THREE.BufferGeometry> {
+export async function loadMonsterAsset(opts: MonsterLoadOptions): Promise<MonsterAsset> {
   const loader = new GLTFLoader();
   const res = await fetch(opts.url);
   if (!res.ok) throw new Error(`GLB 下载失败 ${res.status}: ${opts.url}`);
   const buffer = await res.arrayBuffer();
   const gltf = await loader.parseAsync(buffer, '');
 
+  // ---------- 烘焙几何（InstancedMesh 兜底层用） ----------
   const parts = collectBakedParts(gltf.scene);
   if (parts.length === 0) throw new Error(`GLB 内没有网格: ${opts.url}`);
   const merged = parts.length === 1 ? parts[0] : mergeGeometries(parts, false)!;
@@ -202,5 +212,10 @@ export async function loadMonsterGeometry(opts: MonsterLoadOptions): Promise<THR
   if (simplified !== merged) merged.dispose();
 
   normalizeGeometry(simplified, opts.targetHeight);
-  return simplified;
+
+  return {
+    baked: simplified,
+    source: gltf.scene,
+    clips: gltf.animations,
+  };
 }
