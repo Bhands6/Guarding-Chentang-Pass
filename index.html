@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#06090f" />
+    <title>守卫陈塘关</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- 我们的样式在前，保证不被字体请求阻塞；字体异步加载，加载失败/超时优雅退化为衬线体 -->
+    <link rel="stylesheet" href="./src/style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+QingKe+HuangYou&family=Noto+Serif+SC:wght@400;600;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+QingKe+HuangYou&family=Noto+Serif+SC:wght@400;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+  </head>
+  <body>
+    <div id="gameWrap">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- ============ 顶部 HUD 长条 ============ -->
+      <div class="bar-top">
+        <div class="brand">守卫陈塘关</div>
+        <div class="stat"><i>时辰</i><b id="hud-time">0:00</b></div>
+        <div class="stat">
+          <i>修为</i><b id="hud-level">1</b>
+          <div class="xp"><div class="xp-fill" id="hud-xp-fill"></div></div>
+        </div>
+        <div class="stat"><i>历练</i><b id="hud-xp">0/10</b></div>
+        <div class="stat"><i>斩妖</i><b id="hud-kills">0</b></div>
+        <div class="stat boss hidden" id="hud-boss-chip">
+          <i>敖闰 · 创伤</i><b id="hud-boss">0</b>
+        </div>
+        <div class="spacer"></div>
+        <div class="hud-buttons">
+          <button id="btn-pause" class="hud-btn" type="button">暂停</button>
+          <button id="btn-speed" class="hud-btn" type="button">1×</button>
+        </div>
+      </div>
+
+      <!-- ============ 底部 HUD 长条 ============ -->
+      <div class="bar-bottom">
+        <div class="seal">城防</div>
+        <div class="hp-wrap"><div class="hp" id="hud-wall-fill"></div></div>
+        <div class="hp-num" id="hud-wall-text">120</div>
+        <div class="spacer"></div>
+        <div class="stat mini"><i>重燃币</i><b id="hud-reroll">3</b></div>
+        <div class="stat mini skills"><i>已习</i><b id="hud-skills">—</b></div>
+        <div id="hud-perf" class="hud-perf">-- fps · -- calls</div>
+        <div class="hint" id="hud-tip">点击战场指引箭塔 · 自动开火</div>
+      </div>
+
+      <div id="hud-boss-banner" class="boss-banner hidden">敖 闰 降 世 · 其命不损，唯记其伤</div>
+
+      <!-- ============ 开始页 ============ -->
+      <div class="overlay" id="start-overlay">
+        <div class="side-text l">风火轮转</div>
+        <div class="side-text r">万箭齐发</div>
+        <div class="eyebrow">东 方 神 话 · 塔 防</div>
+        <h1 class="title">守卫陈塘关</h1>
+        <div class="divider"></div>
+        <p class="sub">
+          操纵箭塔方向，阻妖潮于关前。<br />
+          斩妖积攒历练，每次突破可从三道<em>符箓</em>中择一强化。<br />
+          <em>二十分钟</em>后敖闰率众来袭，撑满二十五分钟即为大捷。
+        </p>
+        <button class="btn" id="btn-start" type="button">开始守卫</button>
+      </div>
+
+      <!-- ============ 升级三选一 ============ -->
+      <div class="overlay hidden" id="levelup">
+        <div class="eyebrow">修 为 突 破</div>
+        <h2 class="lu-title">三选一 · 请接符箓</h2>
+        <div class="cards" id="cards"></div>
+        <p id="levelup-sub" class="footnote">
+          重燃币 <span id="levelup-reroll-count">3</span> · 点击卡牌或按 1 / 2 / 3
+        </p>
+        <button id="btn-reroll" class="btn btn-reroll" type="button">重燃重掷 · R</button>
+      </div>
+
+      <!-- ============ 暂停 ============ -->
+      <div id="pause-overlay" class="overlay hidden">
+        <div class="pause-panel">
+          <div class="eyebrow">暂 歇</div>
+          <h2 class="lu-title">城防稍驻</h2>
+          <p class="footnote">空格 / P 继续守卫</p>
+        </div>
+      </div>
+
+      <!-- ============ 战报结算 ============ -->
+      <div class="overlay hidden" id="gameover">
+        <div class="eyebrow" id="gameover-eyebrow">战 报</div>
+        <h1 class="title go-title" id="gameover-title">陈塘关失守</h1>
+        <div class="divider"></div>
+        <div id="gameover-stats" class="stat-line"></div>
+        <p id="gameover-note" class="go-note"></p>
+        <button class="btn" id="btn-restart" type="button">重燃战鼓</button>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

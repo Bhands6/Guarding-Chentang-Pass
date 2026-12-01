@@ -1,0 +1,10 @@
+# 依赖与构建产物
+node_modules/
+dist/
+
+# 工作区私有数据（AI 工作记忆等）
+.workbuddy/
+
+# 本地环境文件
+*.local
+.DS_Store

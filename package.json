@@ -1,0 +1,23 @@
+{
+  "name": "guarding-the-chentang-pass",
+  "private": true,
+  "version": "1.2.0",
+  "type": "module",
+  "description": "《守卫陈塘关》- Three.js + TypeScript 浏览器 3D 塔防",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --test \"tests/*.test.ts\""
+  },
+  "dependencies": {
+    "meshoptimizer": "^1.3.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}
